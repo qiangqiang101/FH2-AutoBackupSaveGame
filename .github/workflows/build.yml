@@ -3,7 +3,9 @@ name: Build
 # Builds AutoBackupSaveGame.dll and the FH2 Mod Platform it ships with, and packs them the way they go into the
 # Azimuth folder:
 #   DWrite.dll                         the FH2 Mod Platform (next to azimuth.exe; Azimuth 1.0.1 and later load it)
-#   fh2-mods/AutoBackupSaveGame.dll    the mod
+#   fh2-mods/AutoBackupSaveGame.dll    the mod, for Forza Horizon 2
+#   fh2ff-mods/AutoBackupSaveGame.dll  the same mod, for Forza Horizon 2 Presents Fast & Furious (platform 2.10.0
+#                                      and later load the mods there when Azimuth starts Fast & Furious)
 #   README.md, LICENSE*.txt            the README, the mod's license and MinHook's (the platform includes it)
 #
 # Run by hand (Actions > Build > Run workflow): the zip is uploaded as an artifact of the run.
@@ -77,9 +79,11 @@ jobs:
         shell: bash
         run: |
           set -e
-          mkdir -p dist/fh2-mods
+          mkdir -p dist/fh2-mods dist/fh2ff-mods
           cp build-platform/DWrite.dll dist/
+          # One DLL for both games: it finds the title being played in data\azimuth.ini and never touches game code.
           cp build/Release/AutoBackupSaveGame.dll dist/fh2-mods/
+          cp build/Release/AutoBackupSaveGame.dll dist/fh2ff-mods/
           cp LICENSE dist/LICENSE.txt
           cp platform/third_party/minhook/LICENSE.txt dist/LICENSE-MinHook.txt
           cp README.md dist/README.md

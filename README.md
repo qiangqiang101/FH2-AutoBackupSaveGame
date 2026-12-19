@@ -1,35 +1,42 @@
 # FH2 Auto Backup Save Game
 
-Automatic backups of your **Forza Horizon 2** profile on PC (Azimuth): one each time the game starts, before it loads your save, and another every few minutes while you play. A mod for the [FH2 Mod Platform](https://github.com/Trinculo54/fh2-mod-platform).
+Automatic backups of your **Forza Horizon 2** and **Forza Horizon 2 Presents Fast & Furious** profiles on PC (Azimuth): one each time the game starts, before it loads your save, and another every few minutes while you play. A mod for the [FH2 Mod Platform](https://github.com/Trinculo54/fh2-mod-platform).
 
 Azimuth keeps only the newest two copies (revisions) of your profile, and the game writes a new one every time it saves. If a save goes bad, both copies can be gone within minutes. This mod keeps older ones for you.
 
 ## Installing
 
-You need Azimuth 1.0.1 or later. Download `AutoBackupSaveGame-v1.0.0.zip` from [Releases](https://github.com/qiangqiang101/FH2AutoBackupSaveGame/releases) and extract it into the folder with `azimuth.exe`:
+You need Azimuth 1.0.1 or later. Download `AutoBackupSaveGame-v1.0.1.zip` from [Releases](https://github.com/qiangqiang101/FH2AutoBackupSaveGame/releases) and extract it into the folder with `azimuth.exe`:
 
 ```
-DWrite.dll                         the FH2 Mod Platform
-fh2-mods\AutoBackupSaveGame.dll    this mod
+DWrite.dll                           the FH2 Mod Platform (2.10.0 or later for Fast & Furious)
+fh2-mods\AutoBackupSaveGame.dll      this mod, for Forza Horizon 2
+fh2ff-mods\AutoBackupSaveGame.dll    this mod, for Fast & Furious
 ```
+
+It's the same DLL in both folders: the platform loads `fh2-mods` when Azimuth starts Forza Horizon 2 and `fh2ff-mods` when it starts Fast & Furious. If you only play one of them, you can delete the other folder.
 
 ## What it backs up
 
-Your profile: progress, cars, credits, settings. That's the `User_9000000000000` folder in `data\titles\<title>\saves\player-1\` (`1A96545B` for Forza Horizon 2). Liveries, tunes and photos aren't included.
+Your profile: progress, cars, credits, settings. That's the `User_9000000000000` folder in `data\titles\<title>\saves\player-1\` (`1A96545B` for Forza Horizon 2, `5A9771A4` for Fast & Furious). Liveries, tunes and photos aren't included.
 
 Backups go to `AutoBackupSaveGame\Backups\<title>\<date>_<time>\`, next to `azimuth.exe`:
 
 ```
 AutoBackupSaveGame\
     AutoBackupSaveGame.ini
-    Backups\1A96545B\
+    Backups\1A96545B\                 Forza Horizon 2
         2026-11-08_14-30-05\User_9000000000000\revisions\...
         2026-11-08_14-45-05\User_9000000000000\revisions\...
+    Backups\5A9771A4\                 Fast & Furious
+        2026-11-09_20-10-12\User_9000000000000\revisions\...
 ```
+
+Both games share the settings in `AutoBackupSaveGame.ini`; each keeps its own backups.
 
 - Every revision is checked against the game's own record of it (the SHA-256 of each file in its `commit` file). A revision the game was still writing is tried again a few seconds later. One that never matches is left out (the log says so), so a backup only has revisions the game will load.
 - If the save hasn't changed since the last backup, no new one is made.
-- The newest 10 backups are kept, and older ones are deleted. Each is about 13 MB.
+- The newest 10 backups of each game are kept, and older ones are deleted. Each is about 13 MB.
 
 ## Settings
 
@@ -52,7 +59,7 @@ Folder=
 
 - `OnStart`: back up when the game starts.
 - `Interval`: minutes between backups while you play (0: none).
-- `Keep`: how many backups to keep.
+- `Keep`: how many backups to keep for each game.
 - `Folder`: where backups go. Leave it blank for `AutoBackupSaveGame\Backups`. A relative path is relative to the `azimuth.exe` folder, or use a full path like `D:\FH2 Backups`.
 
 Changes in the ini apply the next time the game starts.
@@ -60,8 +67,8 @@ Changes in the ini apply the next time the game starts.
 ## Restoring a backup
 
 1. **Close the game.**
-2. Go to `data\titles\1A96545B\saves\player-1\`. To be safe, first move the `User_9000000000000` folder somewhere else rather than deleting it.
-3. Copy `User_9000000000000` from the backup you want (`AutoBackupSaveGame\Backups\1A96545B\<date>_<time>\`) into `player-1`.
+2. Go to `data\titles\<title>\saves\player-1\` (`1A96545B` for Forza Horizon 2, `5A9771A4` for Fast & Furious). To be safe, first move the `User_9000000000000` folder somewhere else rather than deleting it.
+3. Copy `User_9000000000000` from the backup you want (`AutoBackupSaveGame\Backups\<title>\<date>_<time>\`) into `player-1`.
 4. Start the game.
 
 ## Building
@@ -74,3 +81,5 @@ cd FH2AutoBackupSaveGame
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release      # build/Release/AutoBackupSaveGame.dll
 ```
+
+Copy the DLL into `fh2-mods` (Forza Horizon 2) or `fh2ff-mods` (Fast & Furious) next to `azimuth.exe`. The [Build workflow](.github/workflows/build.yml) also builds the platform's `DWrite.dll` and packs the release zip with the mod in both folders.
